@@ -17,3 +17,43 @@
     video.addEventListener("error", showSetupNote, true);
   }
 })();
+
+document.addEventListener("DOMContentLoaded", () => {
+  const nominationsSection = document.querySelector("#nominaciones");
+  const mobileVoteButton = document.querySelector("#mobileVoteCta");
+
+  if (!nominationsSection || !mobileVoteButton) {
+    return;
+  }
+
+  let ticking = false;
+
+  const updateVoteButton = () => {
+    const sectionPosition =
+      nominationsSection.getBoundingClientRect();
+
+    const hasPassedNominations = sectionPosition.bottom <= 0;
+
+    mobileVoteButton.classList.toggle(
+      "is-visible",
+      hasPassedNominations
+    );
+
+    ticking = false;
+  };
+
+  const handleScroll = () => {
+    if (!ticking) {
+      window.requestAnimationFrame(updateVoteButton);
+      ticking = true;
+    }
+  };
+
+  updateVoteButton();
+
+  window.addEventListener("scroll", handleScroll, {
+    passive: true
+  });
+
+  window.addEventListener("resize", handleScroll);
+});
